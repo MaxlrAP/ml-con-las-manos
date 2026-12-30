@@ -1,0 +1,51 @@
+{
+ "1": [
+  "Multiplica por 1.609 y divide entre 3.785. No hace falta un ciclo.",
+  "tabla[\"name\"].str.contains(\"rx-7\") da verdadero o falso por fila; ~ lo invierte.",
+  "El MAE es: resta, valor absoluto (np.abs), promedio (.mean()).",
+  "make_pipeline(preparar(), LinearRegression()) une preparación y modelo."
+ ],
+ "2": [
+  "prob >= umbral da un arreglo de verdaderos y falsos.",
+  "Combina condiciones con & y paréntesis: (a) & (y == 1). Luego .sum().",
+  "Sensibilidad = detectados / (detectados + no detectados).",
+  "Guarda en una lista los umbrales que cumplen y quédate con max()."
+ ],
+ "3": [
+  "Si restas la muñeca a todos los puntos, la posición desaparece.",
+  "El tamaño desaparece al dividir entre la distancia más grande a la muñeca.",
+  "np.linalg.norm(p, axis=1) da la distancia de cada punto; .ravel() aplana.",
+  "cross_val_score acepta groups=... y cv=LeaveOneGroupOut()."
+ ],
+ "4": [
+  "28 -> 14 -> 7: cada MaxPool2d(2) divide el tamaño entre dos.",
+  "Con padding=1 y filtro de 3, Conv2d no cambia el tamaño.",
+  "Si tu última convolución tiene 32 canales, el Linear recibe 32*7*7.",
+  "Orden: zero_grad, error = perdida(red(x), y), backward, step."
+ ],
+ "5": [
+  "Resta v.mean(axis=0) antes de todo. axis=0 mantiene separados los canales.",
+  "np.diff(v, axis=0) da los cambios entre muestras seguidas, para WL.",
+  "Hay cruce por cero cuando v[:-1] * v[1:] es negativo.",
+  "range(0, len(senal) - VENTANA + 1, PASO) recorre los inicios.",
+  "GroupKFold(5) junto con groups=rep evita repartir una repetición."
+ ],
+ "6": [
+  "micros() se desborda: compara con (int32_t)(micros() - siguiente) >= 0.",
+  "Suma PERIODO_US a siguiente; no lo reemplaces por micros() o acumulas error.",
+  "archivo.stem.split(\"_\") entrega sesión, repetición y gesto.",
+  "[gesto] * len(f) repite la etiqueta una vez por ventana."
+ ],
+ "7": [
+  "Reparte el producto: coef*x/desv - coef*media/desv + intercepto.",
+  "W = coef / desv. Lo que no multiplica a x se va a b.",
+  "En C++ necesitas un primer ciclo para la media y otro para lo demás.",
+  "Empieza el mejor puntaje muy negativo, por ejemplo -1e30f."
+ ],
+ "8": [
+  "np.loadtxt acepta directamente el archivo que entrega Streamlit.",
+  "st.line_chart acepta una tabla de pandas con dos columnas.",
+  "predict_proba da una fila por ventana: promedia con .mean(axis=0).",
+  "classes_[posición del máximo] es el nombre del gesto."
+ ]
+}

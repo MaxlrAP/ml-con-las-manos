@@ -1,0 +1,27 @@
+<div class="caja" data-voto>
+  <p class="text-base font-semibold">Lo que dice el modelo en cada ventana</p>
+  <div data-a class="!mt-2 grid grid-cols-[repeat(15,minmax(0,1fr))] gap-1"></div>
+  <p class="text-base font-semibold">Lo que hace el servo</p>
+  <div data-b class="!mt-2 grid grid-cols-[repeat(15,minmax(0,1fr))] gap-1"></div>
+  <label class="mt-4 block text-base font-semibold">Ventanas que votan: <span data-n></span><input type="range" min="1" max="9" step="2" value="1" /></label>
+  <p class="!mt-0 text-base" aria-live="polite">El servo cambia <strong data-c></strong> veces. Lo correcto sería 2: puño y abrir. <span class="text-suave">P = puño, A = abrir, R = reposo.</span></p>
+</div>
+<script>
+  const V = 'RRRRPRPPPRPPPPPAPPAAAPAAAAAPAA'.split('');
+  const K: Record<string, string> = { R: 'background:#fff;color:#03195b;border:1px solid #3781fc', P: 'background:#03195b;color:#fff', A: 'background:#3781fc;color:#03195b' };
+  const celda = (l: string) => `<span style="${K[l]};display:grid;place-items:center;height:30px;border-radius:7px;font-weight:700;font-size:14px">${l}</span>`;
+  document.querySelectorAll<HTMLElement>('[data-voto]').forEach((r) => {
+    const i = r.querySelector('input')!, q = (s: string) => r.querySelector<HTMLElement>(s)!;
+    q('[data-a]').innerHTML = V.map(celda).join('');
+    const pintar = () => {
+      const n = Number(i.value); let actual = 'R', cambios = 0;
+      const o = V.map((_, k) => {
+        const u = V.slice(Math.max(0, k - n + 1), k + 1);
+        for (const g of 'RPA') if (g !== actual && u.filter((x) => x === g).length > n / 2) { actual = g; cambios++; break; }
+        return actual;
+      });
+      q('[data-b]').innerHTML = o.map(celda).join(''); q('[data-n]').textContent = String(n); q('[data-c]').textContent = String(cambios);
+    };
+    i.oninput = pintar; pintar();
+  });
+</script>

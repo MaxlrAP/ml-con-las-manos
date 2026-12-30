@@ -1,0 +1,31 @@
+<div class="caja" data-mano>
+  <div class="grid grid-cols-2 gap-4">
+    <figure><svg viewBox="0 0 300 220" class="block w-full rounded-xl bg-hielo" data-a role="img" aria-label="Mano dentro de la imagen de la cámara"></svg><figcaption class="mt-1 text-[15px]">Lo que ve la cámara<br /><span data-ta class="font-mono text-sm"></span></figcaption></figure>
+    <figure><svg viewBox="0 0 300 220" class="block w-full rounded-xl bg-hielo" data-b role="img" aria-label="La misma mano después de normalizar"></svg><figcaption class="mt-1 text-[15px]">Lo que recibe el modelo<br /><span data-tb class="font-mono text-sm"></span></figcaption></figure>
+  </div>
+  <div class="mt-3 grid gap-x-8 sm:grid-cols-2">
+    <label class="text-base font-semibold">Mueve la mano<input data-x type="range" min="70" max="230" value="110" /></label>
+    <label class="text-base font-semibold">Acércala<input data-z type="range" min="0.45" max="1" step="0.01" value="0.6" /></label>
+  </div>
+</div>
+<script>
+  // 21 puntos inventados de una mano abierta; el 0 es la muñeca y el 8 la punta del índice
+  const M = [[0,0],[-24,-18],[-42,-42],[-55,-62],[-66,-80],[-20,-84],[-27,-118],[-31,-142],[-34,-162],[0,-90],[-1,-128],[-1,-154],[-1,-178],[18,-86],[23,-120],[26,-143],[28,-162],[35,-74],[45,-99],[51,-115],[56,-130]];
+  const H = [[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,17,18,19,20],[0,17]];
+  const dibujo = (p: number[][]) => H.map((h) => `<polyline points="${h.map((i) => p[i].join()).join(' ')}" fill="none" stroke="#3781fc" stroke-width="4" stroke-linejoin="round"/>`).join('')
+    + p.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i === 8 ? 7 : 4.5}" fill="${i === 8 ? '#1951fc' : '#03195b'}"/>`).join('');
+  document.querySelectorAll<HTMLElement>('[data-mano]').forEach((r) => {
+    const q = <T extends Element>(s: string) => r.querySelector(s) as unknown as T;
+    const x = q<HTMLInputElement>('[data-x]'), z = q<HTMLInputElement>('[data-z]');
+    const pintar = () => {
+      const p = M.map(([a, b]) => [Number(x.value) + a * Number(z.value), 205 + b * Number(z.value)]);
+      const c = p.map(([a, b]) => [a - p[0][0], b - p[0][1]]), d = Math.max(...c.map(([a, b]) => Math.hypot(a, b)));
+      const n = c.map(([a, b]) => [a / d, b / d]);
+      q<SVGElement>('[data-a]').innerHTML = dibujo(p);
+      q<SVGElement>('[data-b]').innerHTML = dibujo(n.map(([a, b]) => [150 + a * 185, 205 + b * 185]));
+      q<HTMLElement>('[data-ta]').textContent = `índice (${p[8].map((v) => Math.round(v)).join(', ')})`;
+      q<HTMLElement>('[data-tb]').textContent = `índice (${n[8].map((v) => v.toFixed(2)).join(', ')})`;
+    };
+    x.oninput = z.oninput = pintar; pintar();
+  });
+</script>

@@ -1,0 +1,10 @@
+<div class="caja">
+  <div class="grid grid-cols-5 gap-1.5" role="img" aria-label="Cinco vueltas. En cada una, cuatro partes entrenan y una distinta se predice">
+    {Array.from({ length: 25 }, (_, i) => <span class:list={['h-[22px] rounded-lg', i % 6 === 0 ? 'bg-marino' : 'bg-hielo']}></span>)}
+  </div>
+  <p class="flex flex-wrap gap-x-6 gap-y-1 text-[15px]">
+    <span class="flex items-center gap-2"><i class="h-3.5 w-[22px] rounded bg-hielo"></i>Entrena</span>
+    <span class="flex items-center gap-2"><i class="h-3.5 w-[22px] rounded bg-marino"></i>Predice</span>
+    <span class="text-suave">Cada fila es una vuelta</span>
+  </p>
+</div>

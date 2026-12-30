@@ -1,0 +1,33 @@
+<div class="caja" data-umbral>
+  <div class="relative mx-[11px] h-[104px]" aria-hidden="true">
+    <div data-zona class="absolute -right-[11px] inset-y-0 rounded-r-xl border-l-[3px] border-azul bg-hielo"></div>
+    <div data-casos></div>
+  </div>
+  <label class="mt-2 block text-base font-semibold">Umbral: <span data-v></span><input type="range" min="0.05" max="0.95" step="0.05" value="0.5" /></label>
+  <p class="!mt-0 flex flex-wrap gap-x-6 gap-y-1 text-[15px]">
+    <span class="flex items-center gap-2"><i class="size-3.5 rounded-full bg-noche"></i>Maligno</span>
+    <span class="flex items-center gap-2"><i class="size-3.5 rounded-full border-[3px] border-noche bg-white"></i>Benigno</span>
+    <span class="text-suave">12 casos inventados</span>
+  </p>
+  <div aria-live="polite" class="mt-4 grid grid-cols-[repeat(auto-fit,minmax(128px,1fr))] gap-3 text-[15px] leading-snug">
+    <div><div class="cifra" data-vp></div>detectados<br />VP, verdaderos positivos</div>
+    <div><div class="cifra" data-fn></div>no detectados<br />FN, falsos negativos</div>
+    <div><div class="cifra" data-fp></div>falsas alarmas<br />FP, falsos positivos</div>
+    <div><div class="cifra text-azul" data-s></div>sensibilidad<br />VP / (VP + FN)</div>
+  </div>
+</div>
+<script>
+  const C: [number, boolean][] = [[.95, true], [.9, true], [.82, true], [.7, true], [.44, true], [.31, true], [.05, false], [.1, false], [.18, false], [.25, false], [.38, false], [.56, false]];
+  document.querySelectorAll<HTMLElement>('[data-umbral]').forEach((r) => {
+    const q = (s: string) => r.querySelector<HTMLElement>(s)!;
+    const i = r.querySelector('input')!;
+    q('[data-casos]').innerHTML = C.map(([p, m]) => `<span style="position:absolute;left:${p * 100}%;top:${m ? 20 : 62}px;width:22px;height:22px;margin-left:-11px;border-radius:50%;border:3px solid #03195b;background:${m ? '#03195b' : '#fff'}"></span>`).join('');
+    const pintar = () => {
+      const u = Number(i.value), pos = C.filter(([p]) => p >= u - 1e-9), vp = pos.filter(([, m]) => m).length;
+      q('[data-zona]').style.left = `${u * 100}%`; q('[data-v]').textContent = u.toFixed(2);
+      q('[data-vp]').textContent = String(vp); q('[data-fn]').textContent = String(6 - vp);
+      q('[data-fp]').textContent = String(pos.length - vp); q('[data-s]').textContent = (vp / 6).toFixed(2);
+    };
+    i.oninput = pintar; pintar();
+  });
+</script>

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.vercel/
+.venv/
+__pycache__/
+.DS_Store
+taller/.progreso.json
+taller/soluciones/
+# Tus señales y gestos son datos personales
+taller/datos/*.csv

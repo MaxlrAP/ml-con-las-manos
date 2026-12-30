@@ -1,0 +1,83 @@
+<Panel titulo="La teoría que vas a usar">
+
+Cuatro ideas, y al lado de cada una el TODO (por hacer) donde la usas.
+
+### 1. Una convolución es un filtro que se aprende <Todo n="1" />
+
+Ya usas filtros en señales. Aquí un filtro de 3 × 3 recorre la imagen y responde fuerte donde encuentra su patrón, como un borde. La diferencia es que nadie diseña el filtro: la red lo aprende.
+
+| Pieza | Qué hace | Tamaño |
+| --- | --- | --- |
+| `Conv2d(1, 16, 3, padding=1)` | Aplica 16 filtros | No cambia |
+| `ReLU` | Anula lo negativo | No cambia |
+| `MaxPool2d(2)` | Conserva lo más fuerte de cada 2 × 2 | Se divide entre 2 |
+| `Flatten` | Pone todo en una fila | Canales × alto × ancho |
+| `Linear` | Suma con pesos, como en el capítulo 1 | La que elijas |
+
+### 2. Sigue el tamaño <Todo n="1" />
+
+El error más común es darle a `Linear` un número equivocado. Con una imagen de 32 × 32 y dos `MaxPool2d(2)`:
+
+$$
+32 \rightarrow 16 \rightarrow 8 \qquad \text{y con 20 canales: } 20 \times 8 \times 8 = 1280
+$$
+
+Haz la misma cuenta en papel para tu imagen de 28 × 28 y tus canales.
+
+### 3. Aprender es bajar por la pendiente <Todo n="2" />
+
+El error $L$ depende de cada peso $w$. El gradiente dice hacia dónde sube, así que das un paso al revés. La tasa de aprendizaje $\eta$ es el tamaño del paso:
+
+$$
+w \leftarrow w - \eta \, \frac{\partial L}{\partial w}
+$$
+
+<Gradiente />
+
+Prueba con $\eta$ de 0.02, 0.40 y 1.06. En PyTorch el ciclo siempre tiene cuatro momentos: borrar los gradientes anteriores, calcular el error, calcular los gradientes y dar el paso.
+
+### 4. Quédate con la mejor versión <Todo n="3" />
+
+Una **época** es una pasada por todos los datos. Llega un punto en que la red empieza a memorizar: su error de entrenamiento baja, pero la validación empeora. Por eso guardas la red solo cuando la validación mejora.
+
+La validación se mide con el AUC (*Area Under the Curve*, área bajo la curva): 0.5 es azar y 1 separa perfecto las dos clases.
+
+</Panel>
+
+<Panel titulo="Tu misión">
+
+Abre `p4_radiografias.py` y completa los tres `TODO`.
+
+| TODO | Escribes | Se comprueba con |
+| --- | --- | --- |
+| 1 | La red, con dos bloques de convolución | Entra 28 × 28 y sale un número por imagen |
+| 2 | El ciclo de aprendizaje | El error baja a menos de la mitad |
+| 3 | Guardar solo la mejor versión | El archivo `modelos/neumonia.pt` |
+
+En tu laptop, la primera línea del programa debe decir `Entrenando en: cuda`. CUDA es la plataforma de cálculo de NVIDIA. En Colab, activa la tarjeta en **Runtime > Change runtime type**.
+
+</Panel>
+
+<Panel titulo="Predice antes de ver">
+
+Tu red es pequeña. ¿Qué AUC crees que logrará en las radiografías de prueba?
+
+<Prediccion n={4} campos={[{ id: 'a', label: 'AUC en prueba, entre 0.5 y 1', max: 1, paso: 0.001 }]}>
+
+Los autores de los datos publican un **AUC de 0.957** y un acierto de 0.843 con ResNet-18, una red mucho más grande, y las mismas imágenes de 28 × 28 ([MedMNIST](https://medmnist.com/v1)). Compara tu resultado con esos números y anótalo en Mi procedimiento.
+
+</Prediccion>
+
+</Panel>
+
+<Panel titulo="Rómpelo y reto">
+
+- Sube `lr` a `0.1` y luego bájalo a `0.00001`. Dibuja el error de cada caso.
+- Entrena solo con 200 imágenes. ¿Desde qué época empeora la validación?
+- Compara el tiempo de una época con `disp = "cpu"` (el procesador).
+
+**Reto:** muestra las 16 radiografías en las que la red se equivoca con más seguridad. Después usa lo del capítulo 2 para elegir un umbral que casi no deje escapar neumonías.
+
+<Nota>Es un ejercicio con imágenes muy pequeñas. No sirve para diagnosticar a nadie.</Nota>
+
+</Panel>

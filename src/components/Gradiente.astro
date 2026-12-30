@@ -1,0 +1,28 @@
+<div class="caja" data-grad>
+  <svg viewBox="0 0 640 250" class="block w-full" role="img" aria-label="Curva del error según el peso. El punto baja hacia el mínimo con cada paso">
+    <path data-curva fill="none" stroke="#3781fc" stroke-width="4" /><polyline data-camino fill="none" stroke="#1951fc" stroke-width="2.5" /><g data-pasos fill="#03195b"></g>
+    <text x="4" y="16" font-size="16" fill="#33477f">error</text><text x="634" y="244" text-anchor="end" font-size="16" fill="#33477f">peso w →</text>
+  </svg>
+  <label class="block text-base font-semibold">Tasa de aprendizaje η: <span data-v></span><input type="range" min="0.02" max="1.1" step="0.02" value="0.1" /></label>
+  <div class="flex flex-wrap items-center gap-3"><button type="button" class="boton" data-paso>Dar un paso</button><button type="button" class="boton2" data-reset>Reiniciar</button><span aria-live="polite" class="text-base" data-t></span></div>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-grad]').forEach((r) => {
+    const q = <T extends Element>(s: string) => r.querySelector(s) as unknown as T;
+    const i = r.querySelector('input')!, X = (w: number) => 320 + w * 72, Y = (w: number) => 222 - w * w * 12;
+    let ws = [-3.6];
+    q('[data-curva]').setAttribute('d', 'M' + Array.from({ length: 83 }, (_, k) => { const w = -4.1 + k * 0.1; return `${X(w)} ${Y(w)}`; }).join('L'));
+    const pintar = () => {
+      const v = ws.filter((w) => Math.abs(w) <= 4.1);
+      q('[data-camino]').setAttribute('points', v.map((w) => `${X(w)},${Y(w)}`).join(' '));
+      q('[data-pasos]').innerHTML = v.map((w, k) => `<circle cx="${X(w)}" cy="${Y(w)}" r="${k === v.length - 1 ? 9 : 5}" fill-opacity="${k === v.length - 1 ? 1 : 0.45}"/>`).join('');
+      q<HTMLElement>('[data-v]').textContent = Number(i.value).toFixed(2);
+      const w = ws[ws.length - 1], n = ws.length - 1;
+      q<HTMLElement>('[data-t]').textContent = Math.abs(w) > 4.1 ? `Paso ${n}: se salió. η es demasiado grande.` : Math.abs(w) < 0.05 ? `Llegaste al mínimo en ${n} pasos.` : `Paso ${n}, error ${(w * w).toFixed(2)}`;
+      q<HTMLButtonElement>('[data-paso]').disabled = Math.abs(w) > 4.1;
+    };
+    q<HTMLButtonElement>('[data-paso]').onclick = () => { const w = ws[ws.length - 1]; ws.push(w - Number(i.value) * 2 * w); pintar(); };
+    const cero = () => { ws = [-3.6]; pintar(); };
+    q<HTMLButtonElement>('[data-reset]').onclick = cero; i.oninput = cero; pintar();
+  });
+</script>

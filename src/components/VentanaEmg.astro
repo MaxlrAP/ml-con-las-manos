@@ -1,0 +1,27 @@
+<div class="caja" data-emg>
+  <svg viewBox="0 0 640 170" class="block w-full" role="img" aria-label="Dos segundos de EMG simulado: reposo, contracción y reposo, con una ventana de 200 milisegundos">
+    <rect data-v y="4" height="162" width="64" rx="8" fill="#cbe9fd" stroke="#1951fc" stroke-width="2.5" /><path data-s fill="none" stroke="#03195b" stroke-width="1" />
+  </svg>
+  <label class="block text-base font-semibold">Mueve la ventana: <span data-t></span><input type="range" min="0" max="1800" step="50" value="250" /></label>
+  <div class="mt-2 grid grid-cols-2 gap-3 text-[15px] leading-snug sm:grid-cols-4" aria-live="polite">
+    {[['mav', 'MAV, fuerza'], ['rms', 'RMS, energía'], ['wl', 'WL, recorrido'], ['zc', 'ZC, cruces']].map(([k, t]) => <div><div class="cifra" data-c={k}></div>{t}</div>)}
+  </div>
+</div>
+<script>
+  let s0 = 7; const azar = () => ((s0 = (s0 * 16807) % 2147483647) / 2147483647);
+  const normal = () => Math.sqrt(-2 * Math.log(azar())) * Math.cos(2 * Math.PI * azar());
+  let previo = 0;
+  const S = Array.from({ length: 2000 }, (_, i) => { const e = normal(), f = i < 650 || i > 1450 ? 9 : 150 * Math.min(1, (i - 640) / 90, (1460 - i) / 90); const v = ((e + previo) / 1.414) * f; previo = e; return v; });
+  document.querySelectorAll<HTMLElement>('[data-emg]').forEach((r) => {
+    const i = r.querySelector('input')!;
+    r.querySelector('[data-s]')!.setAttribute('d', 'M' + S.map((v, k) => `${(k * 0.32).toFixed(1)} ${(85 - Math.max(-80, Math.min(80, v * 0.17))).toFixed(1)}`).join('L'));
+    const pintar = () => {
+      const a = Number(i.value); let v = S.slice(a, a + 200); const m = v.reduce((x, y) => x + y, 0) / 200; v = v.map((x) => x - m);
+      const c = { mav: v.reduce((x, y) => x + Math.abs(y), 0) / 200, rms: Math.sqrt(v.reduce((x, y) => x + y * y, 0) / 200), wl: v.slice(1).reduce((x, y, k) => x + Math.abs(y - v[k]), 0), zc: v.slice(1).filter((y, k) => y * v[k] < 0).length };
+      r.querySelector('[data-v]')!.setAttribute('x', String(a * 0.32));
+      r.querySelector('[data-t]')!.textContent = `de ${a} a ${a + 200} ms`;
+      for (const [k, x] of Object.entries(c)) r.querySelector(`[data-c="${k}"]`)!.textContent = String(Math.round(x));
+    };
+    i.oninput = pintar; pintar();
+  });
+</script>

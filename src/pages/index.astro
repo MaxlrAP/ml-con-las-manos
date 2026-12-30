@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import { capitulos } from '../data/capitulos';
+---
+<Base titulo="Ruta" seccion="ruta">
+  <main class="flex flex-col gap-7">
+    <section class="vidrio flex flex-wrap items-center gap-x-12 gap-y-7 !rounded-[32px] p-[clamp(22px,4vw,48px)]">
+      <div class="min-w-0 flex-[999_1_420px]">
+        <h1 class="text-[clamp(33px,4.6vw,56px)] leading-[1.06] tracking-[-.02em]">Ocho proyectos, del consumo de un auto a un servo movido por tus músculos.</h1>
+        <p class="mt-4 max-w-[34em] text-lg text-suave">Programas en tu laptop o en Google Colab. Aquí lees, predices y desbloqueas el siguiente capítulo.</p>
+      </div>
+      <div class="flex min-w-0 flex-[1_1_300px] flex-col gap-4 rounded-3xl bg-noche p-6 text-white">
+        <p class="flex items-baseline gap-2.5"><strong id="cuenta" class="font-titulo text-5xl leading-none text-hielo">0</strong><span class="font-semibold">de 8 capítulos aprobados</span></p>
+        <div class="grid grid-cols-8 gap-[5px]" aria-hidden="true">{capitulos.map((c) => <span class="barra h-2.5 rounded-full bg-hielo/25" data-n={c.n}></span>)}</div>
+        <a id="seguir" href="/preparar" class="boton !bg-hielo !text-noche hover:!bg-white">Empezar: prepara tu taller</a>
+      </div>
+    </section>
+    <section aria-label="Capítulos" class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,268px),1fr))] gap-[18px]">
+      {capitulos.map((c) => (
+        <article class="vidrio sube group flex min-h-[236px] flex-col gap-2.5 !rounded-3xl p-6" data-capitulo={c.n} data-titulo={c.titulo} data-estado={c.pide.length ? 'cerrado' : 'abierto'}>
+          <p class="flex items-center justify-between gap-3"><span class="font-titulo text-[30px] leading-none font-bold text-azul group-data-[estado=cerrado]:text-suave">{c.n}</span><span class="text-sm text-suave">{c.fecha}</span></p>
+          <h2 class="text-xl">{c.titulo}</h2>
+          <p class="text-[15px] text-suave">{c.hace}</p>
+          <p class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2 text-sm">
+            <a href={`/capitulo/${c.n}`} aria-label={`Abrir el capítulo ${c.n}`} class="boton !min-h-11 !rounded-full !px-5 group-data-[estado=aprobado]:hidden group-data-[estado=cerrado]:hidden">Abrir</a>
+            <a href={`/capitulo/${c.n}`} aria-label={`Capítulo ${c.n} aprobado, repasar`} class="hidden h-11 items-center gap-2 font-bold text-azul group-data-[estado=aprobado]:flex"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 10.500 4 4 8-9" /></svg>Aprobado</a>
+            <span class="hidden h-11 items-center gap-2 font-semibold text-suave group-data-[estado=cerrado]:flex"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h10v8H5zM7 9V6.500a3 3 0 0 1 6 0V9" /></svg>Aprueba el {c.pide[0]}</span>
+            <span class="text-suave">{c.colab ? 'Laptop o Colab' : 'Laptop'}</span>
+          </p>
+        </article>
+      ))}
+    </section>
+  </main>
+</Base>
+<script>
+  import { abierto, aprobado, leer } from '../scripts/progreso';
+  const tarjetas = [...document.querySelectorAll<HTMLElement>('[data-capitulo]')];
+  function pintar() {
+    let hechos = 0, siguiente: HTMLElement | undefined;
+    for (const t of tarjetas) {
+      const n = Number(t.dataset.capitulo), ok = aprobado(n);
+      t.dataset.estado = ok ? 'aprobado' : abierto(n) ? 'abierto' : 'cerrado';
+      if (ok) hechos++; else if (abierto(n)) siguiente ??= t;
+      document.querySelector(`.barra[data-n="${n}"]`)!.className = `barra h-2.5 rounded-full ${ok ? 'bg-cielo' : 'bg-hielo/25'}`;
+    }
+    document.getElementById('cuenta')!.textContent = String(hechos);
+    const a = document.getElementById('seguir') as HTMLAnchorElement, p = leer();
+    const empezo = hechos > 0 || Object.keys(p.notas).length > 0 || Object.keys(p.predicciones).length > 0;
+    if (hechos === 8) { a.href = '/bitacora'; a.textContent = 'Terminaste. Mira tu bitácora'; }
+    else if (empezo && siguiente) { a.href = `/capitulo/${siguiente.dataset.capitulo}`; a.textContent = `Seguir: ${siguiente.dataset.titulo}`; }
+  }
+  pintar(); document.addEventListener('progreso', pintar);
+</script>

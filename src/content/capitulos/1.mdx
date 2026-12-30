@@ -1,0 +1,95 @@
+<Panel titulo="La teoría que vas a usar">
+
+Cuatro ideas, y al lado de cada una el TODO (por hacer) donde la usas.
+
+### 1. Entrenar es ajustar números <Todo n="4" />
+
+Un modelo es una fórmula con números ajustables. La regresión lineal suma cada característica $x_j$ del auto, multiplicada por un peso $w_j$:
+
+$$
+\hat{y} = w_1 x_1 + w_2 x_2 + \dots + b
+$$
+
+Entrenar es buscar los pesos que menos se equivocan. Hazlo tú con una sola característica:
+
+<AjusteRecta />
+
+### 2. El error se mide en km/l <Todo n="3" />
+
+El MAE (*Mean Absolute Error*, error absoluto medio) es el promedio de las líneas punteadas del gráfico. $y_i$ es el valor real y $\hat{y}_i$ el predicho:
+
+$$
+\mathrm{MAE} = \frac{1}{n}\sum_{i=1}^{n} \left| y_i - \hat{y}_i \right|
+$$
+
+### 3. Se evalúa con autos que no vio <Todo n="2 y 5" />
+
+Si mides el error con los mismos autos con los que entrenaste, un modelo que memoriza parece perfecto. Eso es **sobreajuste**. Por eso separas 20 % para la prueba, y el RX-7 aparte.
+
+### 4. Tres modelos, de tonto a listo <Todo n="4" />
+
+| Modelo | Qué hace |
+| --- | --- |
+| Línea base | Siempre responde el promedio. Si no la superas, no aprendiste nada |
+| Regresión lineal | Una suma con pesos |
+| Bosque aleatorio | Promedia cientos de árboles de preguntas, como «¿pesa más de 1200 kg?» |
+
+### Lo que necesitas de Python
+
+Todo modelo de scikit-learn se usa igual, y pandas filtra filas con verdaderos y falsos:
+
+```python
+modelo.fit(X, y)          # entrena
+modelo.predict(X_nuevo)   # responde
+
+es_rojo = tabla["color"].str.contains("rojo")
+tabla[es_rojo]            # solo los rojos
+tabla[~es_rojo]           # todos los demás
+```
+
+</Panel>
+
+<Panel titulo="Tu misión">
+
+Abre `p1_consumo.py` y completa los cinco `TODO`.
+
+| TODO | Escribes | Se comprueba con |
+| --- | --- | --- |
+| 1 | Conversión de millas por galón a km/l (kilómetros por litro) | 100 millas por galón dan 42.51 km/l |
+| 2 | Separar el RX-7 del resto | Dos tablas, en ese orden |
+| 3 | El MAE, sin scikit-learn | Errores de 2, 3 y 0 dan 1.667 |
+| 4 | Los tres modelos | El bosque supera a la línea base |
+| 5 | Entrenar, medir y predecir | Los resultados finales |
+
+</Panel>
+
+<Panel titulo="Predice antes de ver">
+
+El RX-7 real rinde 10.1 km/l. ¿Quién gana?
+
+<Prediccion n={1} campos={[
+  { id: 'a', label: 'Menor error medio', opciones: ['Línea base', 'Regresión lineal', 'Bosque aleatorio'] },
+  { id: 'b', label: 'Más cerca del RX-7', opciones: ['Línea base', 'Regresión lineal', 'Bosque aleatorio'] },
+]}>
+
+| Modelo | Error medio (km/l) | RX-7 (km/l) |
+| --- | --- | --- |
+| Línea base | 2.59 | 10.0 |
+| Regresión lineal | 1.14 | 13.0 |
+| Bosque aleatorio | **0.83** | 14.5 |
+
+El motor rotativo del RX-7 figura con solo 70 pulgadas cúbicas, unos 1.1 litros. El bosque ve un motor diminuto y deduce que gasta poco. La línea base acierta de casualidad. En los datos hay cuatro Mazda rotativos, contando el que escondiste.
+
+</Prediccion>
+
+</Panel>
+
+<Panel titulo="Rómpelo y reto">
+
+- Quita `"weight"` de las características. ¿Cuánto empeora cada modelo?
+- Cambia `random_state=42` en la división por otros cinco números. Esa variación es tu margen de duda.
+- Mide el error sobre `X_ent`. Baja mucho: eso es sobreajuste.
+
+**Reto:** mejora la predicción del RX-7 sin mostrárselo al modelo. Investiga cómo se compara la cilindrada de un motor rotativo con la de uno de pistones y crea una columna nueva.
+
+</Panel>

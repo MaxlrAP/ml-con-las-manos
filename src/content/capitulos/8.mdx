@@ -1,0 +1,58 @@
+<Panel titulo="La teoría que vas a usar">
+
+Tres ideas, y al lado de cada una el TODO (por hacer) donde la usas.
+
+### 1. Tu programa se ejecuta completo cada vez <Todo n="1" />
+
+En Streamlit, cada vez que alguien toca un control, el archivo corre otra vez de arriba abajo. No escribes botones ni eventos: escribes un programa normal, y los controles devuelven su valor actual.
+
+```python
+nombre = st.text_input("Tu nombre")
+if nombre:
+    st.write("Hola,", nombre)
+else:
+    st.write("Escribe algo")
+```
+
+### 2. Una grabación tiene muchas ventanas <Todo n="3" />
+
+`predict_proba` da una fila por ventana y una columna por gesto. Para responder una sola cosa, promedia las filas y elige la columna mayor:
+
+$$
+\bar{p}_k = \frac{1}{M}\sum_{m=1}^{M} p_{mk} \qquad \text{gesto} = \arg\max_k \bar{p}_k
+$$
+
+$M$ es el número de ventanas. Los nombres de las columnas están en `modelo.classes_`.
+
+### 3. Mostrar también es explicar <Todo n="2" />
+
+Dibuja la señal, no solo la respuesta. Quien la ve entiende de dónde salió el resultado y nota cuando la grabación está mal.
+
+</Panel>
+
+<Panel titulo="Tu misión">
+
+| TODO | Escribes | Se comprueba con |
+| --- | --- | --- |
+| 1 | Usar el archivo subido o una señal simulada | La página no se cae |
+| 2 | Dibujar la señal | Hay un gráfico |
+| 3 | Mostrar el gesto detectado | Acierta con reposo y con abrir |
+
+Busca `st.line_chart` y `st.metric` en la [documentación de Streamlit](https://docs.streamlit.io). Leer documentación también es parte del capítulo.
+
+El modo simulado solo tiene sentido con el modelo del capítulo 5. Con el tuyo, sube tus propias grabaciones en CSV (valores separados por comas).
+
+</Panel>
+
+<Panel titulo="Publícala">
+
+1. Crea un repositorio con `app.py`, `emg.py` y `modelos/emg_lda.joblib`.
+2. Agrega un `requirements.txt` con `streamlit`, `scikit-learn`, `joblib`, `numpy` y `pandas`. Fija la versión de `scikit-learn` con la que entrenaste: la ves con `uv pip show scikit-learn`.
+3. Conéctalo a Streamlit Community Cloud. Vercel no sirve para este tipo de aplicación.
+4. Escribe un README (archivo de presentación) con un video de 20 segundos, tu resultado honesto y lo que aún falla.
+
+<Nota>No publiques grabaciones de otras personas sin su permiso escrito. Son datos de salud.</Nota>
+
+**Reto:** agrega una pestaña que compare dos sesiones del mismo gesto y muestre cuánto cambió la señal entre días.
+
+</Panel>

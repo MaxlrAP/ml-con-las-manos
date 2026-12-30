@@ -1,0 +1,37 @@
+---
+import '../styles/global.css';
+interface Props { titulo: string; descripcion?: string; seccion?: 'ruta' | 'preparar' | 'bitacora' }
+const { titulo, descripcion = 'Ocho proyectos de machine learning, del consumo de un auto a un servo movido por tus músculos.', seccion } = Astro.props;
+const enlaces = [['ruta', '/', 'Ruta'], ['preparar', '/preparar', 'Preparar'], ['bitacora', '/bitacora', 'Bitácora']] as const;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo} · Machine learning con las manos</title>
+    <meta name="description" content={descripcion} />
+    <meta name="theme-color" content="#1951fc" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <div class="relative isolate min-h-dvh overflow-clip px-[clamp(14px,4vw,80px)] pt-5 pb-14">
+      <div class="mancha -z-10 -top-72 -left-60 size-[760px]" aria-hidden="true"></div>
+      <div class="mancha -z-10 top-[900px] -right-72 size-[820px] opacity-80" aria-hidden="true"></div>
+      <div class="mx-auto flex max-w-[1200px] flex-col gap-7">
+        <header class="vidrio flex flex-wrap items-center justify-between gap-x-5 gap-y-1 !rounded-[32px] py-2.5 pr-3 pl-6">
+          <a href="/" class="font-titulo text-[17px] font-bold">Machine learning con las manos</a>
+          <nav aria-label="Secciones" class="-ml-3 flex gap-1 text-[15px] font-semibold sm:ml-0">
+            {enlaces.map(([id, href, texto]) => (
+              <a href={href} aria-current={seccion === id ? 'page' : undefined}
+                class:list={['flex h-11 items-center rounded-full px-4 sm:px-5', seccion === id ? 'bg-azul text-white hover:bg-marino' : 'hover:bg-white/70']}>{texto}</a>
+            ))}
+          </nav>
+        </header>
+        <noscript><p class="vidrio panel">Activa JavaScript: el progreso y los capítulos lo necesitan.</p></noscript>
+        <slot />
+        <footer class="flex flex-wrap justify-between gap-3 px-2 text-sm text-suave"><span>Designed by Alejandro Pari - Maxl</span></footer>
+      </div>
+    </div>
+  </body>
+</html>

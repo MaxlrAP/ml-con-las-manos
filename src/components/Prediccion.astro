@@ -1,0 +1,42 @@
+---
+interface Campo { id: string; label: string; opciones?: string[]; max?: number; paso?: number }
+interface Props { n: number; campos: Campo[] }
+const { n, campos } = Astro.props;
+---
+<div data-prediccion={n} class="mt-4">
+  <form class="flex flex-wrap items-end gap-4" novalidate>
+    {campos.map((c) => (
+      <label class="flex-[1_1_210px] text-[15px] font-semibold">{c.label}
+        {c.opciones
+          ? <select name={c.id} data-label={c.label} class="campo mt-1.5 text-base font-normal"><option value="">Elige una</option>{c.opciones.map((o) => <option>{o}</option>)}</select>
+          : <input name={c.id} data-label={c.label} type="number" min="0" max={c.max} step={c.paso ?? 1} inputmode="decimal" class="campo mt-1.5 text-base font-normal" />}
+      </label>
+    ))}
+    <button class="boton flex-[1_1_190px]">Mostrar resultado</button>
+  </form>
+  <p data-falta hidden role="alert" class="font-semibold">Responde todo antes de ver. Equivocarte también cuenta.</p>
+  <div data-resultado hidden class="caja"><p data-dicho class="text-suave"></p><slot /></div>
+</div>
+<script>
+  import { guardar, leer } from '../scripts/progreso';
+  document.querySelectorAll<HTMLElement>('[data-prediccion]').forEach((r) => {
+    const n = r.dataset.prediccion!, f = r.querySelector('form')!;
+    const campos = [...f.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[name]')];
+    const pintar = () => {
+      const p = leer().predicciones[n]; if (!p) return;
+      campos.forEach((c) => { c.value = p[c.dataset.label!] ?? ''; c.disabled = true; });
+      f.querySelector('button')!.hidden = true;
+      r.querySelector('[data-dicho]')!.textContent = 'Tu predicción quedó guardada. Compárala con esto:';
+      r.querySelector<HTMLElement>('[data-resultado]')!.hidden = false;
+    };
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const mal = campos.find((c) => c.value === '' || !c.checkValidity());
+      r.querySelector<HTMLElement>('[data-falta]')!.hidden = !mal;
+      if (mal) return mal.focus();
+      guardar((p) => { p.predicciones[n] = Object.fromEntries(campos.map((c) => [c.dataset.label!, c.value])); });
+      pintar();
+    });
+    pintar();
+  });
+</script>

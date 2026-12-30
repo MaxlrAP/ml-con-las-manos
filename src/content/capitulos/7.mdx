@@ -1,0 +1,84 @@
+<Panel titulo="La teoría que vas a usar">
+
+Cuatro ideas, y al lado de las que programas, el archivo donde las usas.
+
+### 1. Todo el modelo cabe en una suma <Todo n="1 de p7_exportar.py" />
+
+En Python, cada característica $x_j$ se escala con su media $\mu_j$ y su desviación $\sigma_j$, y después se multiplica por un coeficiente $C_{kj}$. El ESP32 debe hacerlo en un solo paso:
+
+$$
+\sum_{j} C_{kj}\,\frac{x_j - \mu_j}{\sigma_j} + a_k \;=\; \sum_{j} W_{kj}\, x_j + b_k
+$$
+
+Despeja $W$ y $b$ en papel: separa lo que multiplica a $x_j$ de lo que no. Los datos están en `lda.coef_`, `lda.intercept_`, `escala.mean_` y `escala.scale_`.
+
+Con ocho características y cuatro gestos, el modelo entero son 36 números.
+
+### 2. Gana el puntaje más alto <Todo n="2 de clasificador.h" />
+
+$$
+\text{gesto} = \arg\max_k \left( b_k + \sum_{j=1}^{8} W_{kj}\, x_j \right)
+$$
+
+$\arg\max$ es la **posición** del mayor, no su valor. En C++ guardas el mejor puntaje hasta ahora y su posición, y comparas uno por uno.
+
+### 3. Mismo cálculo, mismo orden <Todo n="1 de clasificador.h" />
+
+El peso 1 espera la característica 1. Si en C++ calculas RMS (raíz cuadrática media) antes que MAV (valor absoluto medio), nada marca error, pero la respuesta es basura. El orden es el de `emg.py`: MAV, RMS, WL (longitud de onda) y ZC (cruces por cero).
+
+```cpp
+float suma = 0;
+for (int i = 0; i < 5; i++) suma += datos[i];   // recorre 5 valores
+fabsf(-2.5f);   // valor absoluto: 2.5
+sqrtf(9.0f);    // raíz: 3
+```
+
+### 4. Votar para no temblar
+
+Una ventana suelta se equivoca y el servo tiembla. `protesis.ino` ya viene hecho y espera a que haya mayoría. Busca cuántos votos bastan:
+
+<Votacion />
+
+Más votos dan más estabilidad, pero la mano responde más tarde: cada ventana nueva tarda 50 ms (milisegundos).
+
+</Panel>
+
+<Panel titulo="Tu misión">
+
+| TODO | Escribes | Se comprueba con |
+| --- | --- | --- |
+| `p7_exportar.py`, 1 | $W$ y $b$ | Los mismos puntajes que tu modelo |
+| `clasificador.h`, 1 | Las características en C++ | 240 ventanas comparadas con Python |
+| `clasificador.h`, 2 | Elegir el puntaje mayor | Las mismas 240 ventanas |
+
+Cuando apruebes, exporta tu modelo con `uv run p7_exportar.py`. Si aún no haces el capítulo 6, funcionará con el modelo de señales simuladas.
+
+</Panel>
+
+<Panel titulo="Mueve el servo">
+
+1. En Arduino IDE (entorno de desarrollo), instala **ESP32Servo** desde **Tools > Manage Libraries**.
+2. Conecta la señal del servo al GPIO 18 (pin de uso general).
+3. Alimenta el servo con 5 V de una fuente aparte, no desde el ESP32.
+4. Une la tierra de esa fuente con la del ESP32.
+5. Sube `protesis.ino` y prueba primero con el servo suelto.
+
+<Nota>
+
+Con los electrodos puestos, alimenta también el servo con baterías, no con un adaptador de pared. Pruébalo solo contigo y sin carga: usarlo con un paciente exige supervisión clínica y pruebas de seguridad.
+
+</Nota>
+
+¿Sin servo? En **Tools > Serial Monitor**, a 921600 baudios, verás el nombre de cada gesto.
+
+</Panel>
+
+<Panel titulo="Rómpelo y reto">
+
+- Invierte MAV y RMS en C++ y ejecuta el revisor. Así se ven los errores más difíciles.
+- Cambia `N_VOTOS` a 1 y luego a 9 en la placa.
+- Usa la mano 10 minutos seguidos. ¿Qué le hace la fatiga al acierto?
+
+**Reto:** haz que la fuerza del gesto controle la velocidad de cierre. El MAV ya te da esa fuerza.
+
+</Panel>

@@ -1,0 +1,95 @@
+<Panel titulo="La teoría que vas a usar">
+
+<Nota>
+
+Con los electrodos puestos, usa la laptop **solo con batería**. Desconecta el cargador y los monitores externos antes de conectar el USB. Reduce el riesgo de descarga y también el ruido.
+
+</Nota>
+
+### 1. El recorrido de la señal
+
+<Sistema />
+
+### 2. ¿Por qué 1000 muestras por segundo?
+
+Para no perder información, la frecuencia de muestreo $f_s$ debe superar el doble de la frecuencia más alta de la señal:
+
+$$
+f_s > 2 f_{\max}
+$$
+
+La mayor parte de la energía del EMG (electromiografía) de superficie está por debajo de 500 Hz (hercios), así que 1000 es el mínimo razonable. El MyoWare 2.0 filtra desde unos 20 hasta unos 500 Hz.
+
+### 3. Un reloj que no se atrasa <Todo n="1 de adquisicion.ino" />
+
+`delay(1)` espera 1 ms (milisegundo) **además** de lo que tardas en leer y enviar, así que el ritmo se atrasa cada vuelta. La alternativa es decidir de antemano cuándo toca la próxima muestra:
+
+$$
+t_{\text{siguiente}} \leftarrow t_{\text{siguiente}} + T \qquad T = \frac{1}{f_s} = 1000\ \mu\text{s}
+$$
+
+Si una vuelta se demora, la siguiente se adelanta y el promedio se mantiene. Los µs (microsegundos) los da `micros()`.
+
+### 4. De la señal al número
+
+El ESP32 convierte el voltaje en un número de 0 a 4095. La salida RAW (señal cruda) descansa a la mitad de la alimentación y oscila alrededor. No uses la salida ENV (envolvente): viene suavizada y pierde los cruces por cero.
+
+### 5. Cada archivo es un grupo <Todo n="1 de p6_entrenar.py" />
+
+Los archivos se llaman `s1_r00_puno.csv`: sesión, repetición y gesto. Al separar los datos, ninguna grabación debe quedar mitad en entrenamiento y mitad en prueba.
+
+```python
+"2026_enero_lima".split("_")   # ["2026", "enero", "lima"]
+["sol"] * 3                    # ["sol", "sol", "sol"]
+```
+
+</Panel>
+
+<Panel titulo="Conecta y coloca">
+
+| MyoWare 2.0 | ESP32 |
+| --- | --- |
+| VIN (alimentación) | 3V3, nunca 5 V |
+| GND (tierra) | GND |
+| RAW del sensor A | GPIO 34 (pin de uso general) |
+| RAW del sensor B | GPIO 35 |
+
+Los pines 34 y 35 siguen midiendo aunque uses Wi-Fi. Si tu MyoWare es de la primera versión, revisa su voltaje mínimo y el nombre de sus pines.
+
+1. Limpia la piel con alcohol y déjala secar.
+2. Sensor A: cara interna del antebrazo, sobre el músculo que se marca al cerrar el puño.
+3. Sensor B: cara externa, sobre el que se marca al abrir la mano.
+4. El electrodo central va en la mitad del músculo y el del extremo sigue sus fibras. El de referencia va en una zona ósea, como el codo.
+5. Marca la posición y toma una foto para repetirla en la sesión 2.
+
+</Panel>
+
+<Panel titulo="Tu misión">
+
+| TODO | Escribes | Se comprueba con |
+| --- | --- | --- |
+| `adquisicion.ino`, 1 | Leer y enviar los dos sensores, sin `delay()` | La velocidad que muestra la grabación |
+| `p6_entrenar.py`, 1 | Cargar tus archivos con su gesto y su grupo | Tres archivos de ejemplo y los tuyos |
+
+1. Da permiso a tu usuario para usar el puerto, cierra sesión y vuelve a entrar: `sudo usermod -aG dialout $USER`
+2. Sube el programa con Arduino IDE (entorno de desarrollo) y mira el puerto en **Tools > Port**.
+3. Abre **Tools > Serial Plotter**. En reposo la señal es casi plana y al apretar el puño crece. Si no ves eso, no grabes todavía.
+4. Cierra el Serial Plotter y graba la sesión 1. Cada grabación debe decir cerca de 1000 muestras/s.
+5. Otro día, quita los electrodos, colócalos de nuevo y graba la sesión 2.
+
+El revisor pide 80 grabaciones de dos sesiones y 85 % de acierto separando grabaciones. Es una meta del curso, no un estándar clínico.
+
+</Panel>
+
+<Panel titulo="Si algo falla">
+
+| Síntoma | Causa probable | Qué hacer |
+| --- | --- | --- |
+| La señal choca con 0 o 4095 | Contracción muy fuerte | Haz el gesto a media fuerza |
+| Vibración constante en reposo | Ruido de 60 Hz de la red | Quita el cargador, acorta cables, cambia electrodos |
+| Mucho menos de 1000 muestras/s | Puerto ocupado o cable malo | Cierra el Serial Plotter, usa otro cable |
+| Dos gestos se confunden siempre | Los sensores ven el mismo músculo | Mueve el sensor B |
+
+**Reto:** entrena con la sesión 1 y evalúa solo con la 2. Esa caída es un problema central de las prótesis reales. ¿Cuántas grabaciones de la sesión 2 necesitas agregar para recuperarla?
+
+</Panel>

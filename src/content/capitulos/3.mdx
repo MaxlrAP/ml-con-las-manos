@@ -1,0 +1,71 @@
+<Panel titulo="La teoría que vas a usar">
+
+Tres ideas, y al lado de cada una el archivo donde la usas.
+
+### 1. Describe la forma, no el lugar <Todo n="1 de manos.py" />
+
+MediaPipe, una biblioteca de Google, encuentra 21 puntos $(x, y)$ de tu mano. Si le das esos números tal cual, el modelo aprende **dónde** estaba tu mano. Mueve la mano y compara los dos lados:
+
+<ManoNormal />
+
+El lado derecho no cambia porque resta la muñeca $\mathbf{p}_0$ a todos los puntos y divide entre la distancia más grande:
+
+$$
+\mathbf{q}_i = \frac{\mathbf{p}_i - \mathbf{p}_0}{\max_k \lVert \mathbf{p}_k - \mathbf{p}_0 \rVert}
+$$
+
+Son 21 puntos con dos coordenadas: 42 números por mano.
+
+### 2. Tu dataset es el proyecto
+
+El modelo solo conoce lo que grabaste. Si toda tu grabación es de día, de noche fallará. Por eso grabas tres **sesiones** cambiando la luz, el fondo y la distancia.
+
+### 3. Se prueba con una sesión entera <Todo n="1 de p3_entrenar.py" />
+
+Dos cuadros seguidos de video son casi iguales. Si uno cae en el entrenamiento y otro en la prueba, el modelo parece mejor de lo que es. Entonces entrenas con dos sesiones y evalúas en la tercera, por turnos.
+
+Si una sesión sale mucho peor, descubriste una condición que tu dataset no cubre. Graba más de eso antes de cambiar de modelo.
+
+### Lo que necesitas de NumPy
+
+```python
+p = np.array([[3, 4], [6, 8]])
+p - p[0]                      # resta la primera fila a todas
+np.linalg.norm(p, axis=1)     # longitud de cada fila: [5, 10]
+p.ravel()                     # aplana: [3, 4, 6, 8]
+```
+
+</Panel>
+
+<Panel titulo="Tu misión">
+
+| TODO | Escribes | Se comprueba con |
+| --- | --- | --- |
+| `manos.py`, 1 | `normalizar` | Mover o acercar la mano no cambia nada |
+| `p3_entrenar.py`, 1 | Evaluar por sesión | Un acierto por sesión |
+| `p3_entrenar.py`, 2 | Separar sesión, gesto y números | Tus grabaciones |
+
+1. Descarga el modelo de manos dentro de `ml-taller`:
+
+```bash
+curl -L -o modelos/hand_landmarker.task https://huggingface.co/litert-community/MediaPipe-HandLandmarker-Full/resolve/main/hand_landmarker.task
+```
+
+2. Escribe `normalizar` **antes** de grabar: las grabaciones se guardan ya normalizadas.
+3. Graba la sesión 1 con `uv run p3_grabar.py 1`. Mantén presionada la tecla 1, 2 o 3 mientras haces el gesto y mueves la mano. Sal con `q`.
+4. Cambia la luz o el fondo y graba las sesiones 2 y 3.
+5. Entrena y prueba en vivo.
+
+El revisor pide tres sesiones, 30 ejemplos por gesto en cada una y 80 % de acierto en la peor.
+
+</Panel>
+
+<Panel titulo="Rómpelo y reto">
+
+- Haz que `normalizar` devuelva `puntos.ravel()` y vuelve a grabar. Entrena con la mano a la izquierda y prueba a la derecha.
+- Usa la otra mano. ¿Por qué falla?
+- Pídele a alguien de tu familia que lo pruebe.
+
+**Reto:** agrega un cuarto gesto y haz que cada uno controle algo de tu computadora. Exige al menos 80 % de confianza antes de actuar.
+
+</Panel>

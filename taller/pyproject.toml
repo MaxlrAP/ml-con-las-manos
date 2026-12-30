@@ -1,0 +1,9 @@
+[project]
+name = "ml-taller"
+version = "0.1.0"
+description = "Proyectos del libro Machine learning con las manos"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "pandas", "scikit-learn", "matplotlib", "joblib", "torch", "medmnist",
+  "mediapipe", "pyserial", "streamlit", "jupyter",
+]

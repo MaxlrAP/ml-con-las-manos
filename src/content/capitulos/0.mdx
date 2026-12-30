@@ -1,0 +1,71 @@
+<Panel titulo="Elige dónde programar">
+
+| | Google Colab | Tu laptop |
+| --- | --- | --- |
+| Instalar | Nada | Python y las bibliotecas |
+| Capítulos | 1, 2, 4 y 5 | Todos |
+| Cuidado con | Descargar tus intentos antes de cerrar | Varios GB (gigabytes) de descarga |
+
+Puedes empezar hoy en Colab y preparar la laptop antes del capítulo 3.
+
+</Panel>
+
+<Panel titulo="Prepara tu laptop en Fedora">
+
+### 1. Instala lo básico
+
+```bash
+sudo dnf install uv git gcc-c++
+```
+
+`uv` descarga la versión correcta de Python sin tocar la de tu sistema.
+
+### 2. Descarga el taller
+
+<a class="boton mt-4" href="/ml-taller.zip" download>Descargar ml-taller.zip</a>
+
+Descomprímelo en tu carpeta personal y ejecuta:
+
+```bash
+cd ~/ml-taller
+uv sync
+uv run revisar.py
+```
+
+La última línea debe mostrar el capítulo 1 abierto.
+
+### 3. Prepara VS Code (Visual Studio Code)
+
+En **Extensions** instala **Python**, **Jupyter** y **Ruff**. Abre la carpeta con **File > Open Folder**. Con Ctrl+Shift+P elige **Python: Select Interpreter** y marca el que dice `.venv`.
+
+### 4. Activa la tarjeta gráfica
+
+Solo la aprovecha el capítulo 4.
+
+```bash
+nvidia-smi
+uv run python -c "import torch; print(torch.cuda.is_available())"
+```
+
+Si imprime `True`, está lista. Si `nvidia-smi` no existe o falla, instala el controlador con [esta guía para Fedora 45](https://computingforgeeks.com/install-nvidia-drivers-fedora/).
+
+<Nota>
+
+Si `mokutil --sb-state` responde `SecureBoot enabled`, registra la clave de firma **antes** de instalar el controlador. La guía explica cómo. Sin ese paso, el controlador no carga.
+
+</Nota>
+
+</Panel>
+
+<Panel titulo="Cómo se trabaja">
+
+1. **Lee la teoría** del capítulo. Es solo la que vas a usar.
+2. **Predice** el resultado antes de verlo.
+3. **Completa los `TODO`** (por hacer) del programa. Nadie te da la solución de entrada.
+4. **Anota en Mi procedimiento** qué intentaste. Eso también abre las pistas.
+5. **Revisa** con `uv run revisar.py 1`. Cada intento se guarda en la carpeta `intentos`.
+6. **Pega el código** de aprobación y responde la pregunta de la bitácora.
+
+La solución se abre al aprobar o tras cinco intentos distintos. Si la ves sin aprobar, esperas al día siguiente y la escribes de memoria.
+
+</Panel>

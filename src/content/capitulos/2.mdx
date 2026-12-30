@@ -1,0 +1,86 @@
+<Panel titulo="La teoría que vas a usar">
+
+Cuatro ideas, y al lado de cada una el TODO (por hacer) donde la usas.
+
+### 1. El modelo da una probabilidad
+
+La regresión logística multiplica cada medida del tumor por un peso y suma todo. Después, una curva convierte la suma $z$ en un número entre 0 y 1:
+
+$$
+z = w_1 x_1 + w_2 x_2 + \dots + w_{30} x_{30} + b \qquad p = \frac{1}{1 + e^{-z}}
+$$
+
+Por eso se escalan los datos antes: así ninguna medida pesa más solo por tener números grandes.
+
+### 2. El umbral decide <Todo n="1" />
+
+Si la probabilidad es igual o mayor que el umbral, declaras maligno. Muévelo y mira qué errores aparecen.
+
+<Umbral />
+
+### 3. La sensibilidad mide lo que se te escapa <Todo n="2 y 3" />
+
+De todos los malignos que existen, qué parte encontraste. VP son los verdaderos positivos y FN los falsos negativos:
+
+$$
+\text{Sensibilidad} = \frac{VP}{VP + FN}
+$$
+
+No mira las falsas alarmas, así que revisa siempre los dos números. Al bajar el umbral, la sensibilidad sube o se queda igual. Por eso buscas el umbral **más alto** que cumple tu mínimo: es el que menos falsas alarmas da.
+
+### 4. Elige el umbral sin mirar la prueba <Todo n="4" />
+
+Si ajustas algo con los datos de prueba, tu resultado deja de ser creíble. En la validación cruzada, en cada vuelta un modelo predice la parte que no vio:
+
+<Vueltas />
+
+Al final, cada caso del entrenamiento tiene una probabilidad honesta. Con esas eliges el umbral.
+
+### Lo que necesitas de NumPy
+
+Comparar un arreglo da verdaderos y falsos, y al sumarlos cuentas los verdaderos.
+
+```python
+edad = np.array([15, 22, 40])
+edad >= 18            # [False, True, True]
+(edad >= 18).sum()    # 2
+```
+
+</Panel>
+
+<Panel titulo="Tu misión">
+
+Abre `p2_tumores.py` y completa los cuatro `TODO`.
+
+| TODO | Escribes | Se comprueba con |
+| --- | --- | --- |
+| 1 | Contar detectados, no detectados y falsas alarmas | Cinco casos hechos a mano |
+| 2 | La sensibilidad | El mismo ejemplo |
+| 3 | Buscar el umbral más alto que cumple | Un mínimo de 60 % |
+| 4 | Probabilidades con validación cruzada | Los resultados finales |
+
+</Panel>
+
+<Panel titulo="Predice antes de ver">
+
+Con umbral 0.50 detectas 60 de los 64 malignos, con una falsa alarma. ¿Qué pasará si lo bajas a 0.27?
+
+<Prediccion n={2} campos={[{ id: 'a', label: 'Malignos detectados', max: 64 }, { id: 'b', label: 'Falsas alarmas', max: 107 }]}>
+
+**62 de 64 detectados y una falsa alarma.** Aquí la mejora no costó ninguna alarma extra. En otros datos casi siempre cuesta.
+
+</Prediccion>
+
+</Panel>
+
+<Panel titulo="Rómpelo y reto">
+
+- Pide 99 % en lugar de 97 %. ¿Por qué se cae el programa?
+- Quita `StandardScaler()` y mira qué cambia.
+- Predice siempre «benigno». Aciertas en más de 60 % y no detectas ningún tumor.
+
+**Reto:** encuentra los dos malignos que el modelo no detecta y compara sus medidas con el promedio de cada clase. ¿Tú los habrías detectado?
+
+<Nota>Este modelo es un ejercicio. No sirve para diagnosticar a nadie.</Nota>
+
+</Panel>

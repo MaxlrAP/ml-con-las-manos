@@ -1,0 +1,11 @@
+---
+const cajas = [['Antebrazo', 'dos músculos'], ['2 MyoWare', 'amplifican, salida RAW'], ['ESP32', '1000 muestras por segundo'], ['Laptop', 'guarda y entrena']];
+---
+<ol class="caja !grid list-none !grid-cols-1 gap-3 !pl-5 sm:!grid-cols-4" style="list-style:none">
+  {cajas.map(([a, b], i) => (
+    <li class:list={['!mt-0 relative rounded-2xl border-2 px-4 py-4 text-center leading-snug', i === 2 ? 'border-azul bg-hielo' : 'border-cielo bg-white']}>
+      <strong class="block font-titulo">{a}</strong><span class="text-[15px]">{b}</span>
+      {i < 3 && <span aria-hidden="true" class="absolute -bottom-[23px] left-1/2 z-10 -translate-x-1/2 rotate-90 text-xl font-bold text-azul sm:-right-[17px] sm:bottom-auto sm:left-auto sm:top-1/2 sm:-translate-y-1/2 sm:translate-x-0 sm:rotate-0">→</span>}
+    </li>
+  ))}
+</ol>

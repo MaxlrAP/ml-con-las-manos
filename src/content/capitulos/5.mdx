@@ -1,0 +1,90 @@
+<Panel titulo="La teoría que vas a usar">
+
+Cuatro ideas, y al lado de cada una el archivo donde la usas.
+
+### 1. La señal se corta en ventanas <Todo n="2 de emg.py" />
+
+Una sola muestra no dice nada: la señal sube y baja todo el tiempo. Se analiza una ventana de 200 ms (milisegundos) y se avanza 50 ms para la siguiente. Con $N$ muestras, ventana $V$ y paso $P$:
+
+$$
+\text{ventanas} = \left\lfloor \frac{N - V}{P} \right\rfloor + 1
+$$
+
+### 2. Cada ventana se resume en cuatro números <Todo n="1 de emg.py" />
+
+Primero se resta el promedio de la ventana. Después, por cada canal:
+
+| Característica | Fórmula | Qué cuenta |
+| --- | --- | --- |
+| MAV (*Mean Absolute Value*, valor absoluto medio) | $\frac{1}{N}\sum \lvert x_i \rvert$ | Fuerza |
+| RMS (*Root Mean Square*, raíz cuadrática media) | $\sqrt{\frac{1}{N}\sum x_i^2}$ | Energía |
+| WL (*Waveform Length*, longitud de onda) | $\sum \lvert x_i - x_{i-1} \rvert$ | Recorrido total |
+| ZC (*Zero Crossings*, cruces por cero) | veces que $x_i \, x_{i-1} < 0$ | Idea de la frecuencia |
+
+Mueve la ventana del reposo a la contracción:
+
+<VentanaEmg />
+
+Tres características crecen con la fuerza. Los cruces por cero casi no, porque miden otra cosa: por eso ayudan.
+
+### 3. LDA separa con líneas rectas <Todo n="2 de p5_emg.py" />
+
+LDA (*Linear Discriminant Analysis*, análisis discriminante lineal) calcula el centro de cada gesto y traza la frontera entre ellos. Al final es una suma con pesos por gesto, y gana el puntaje mayor. Cabe fácil en un ESP32.
+
+### 4. No separes ventanas gemelas <Todo n="1 de p5_emg.py" />
+
+Dos ventanas seguidas comparten 150 ms de señal. Si las repartes al azar, el modelo ya vio casi todo lo que le preguntas. La unidad que se separa es la **repetición** completa del gesto. Para eso, `GroupKFold` recibe a qué grupo pertenece cada ventana.
+
+### Lo que necesitas de NumPy
+
+```python
+v = np.array([[1, 5], [4, 5], [2, 9]])   # 3 muestras, 2 canales
+v.mean(axis=0)             # promedio por canal: [2.33, 6.33]
+np.diff(v, axis=0)         # cambio entre muestras: [[3, 0], [-2, 4]]
+np.concatenate([a, b])     # une dos arreglos
+```
+
+</Panel>
+
+<Panel titulo="Tu misión">
+
+Trabaja con calma en `emg.py`: los capítulos 6 a 8 dependen de él.
+
+| TODO | Escribes | Se comprueba con |
+| --- | --- | --- |
+| `emg.py`, 1 | Las cuatro características por canal | Te dice cuál está mal |
+| `emg.py`, 2 | Cortar la señal en ventanas | 3000 muestras dan 57 ventanas |
+| `p5_emg.py`, 1 | Evaluación por repetición | Un acierto cercano al esperado |
+| `p5_emg.py`, 2 | Escalado más LDA | Se entrena y predice |
+
+</Panel>
+
+<Panel titulo="Predice antes de ver">
+
+El programa compara LDA con KNN (*K-Nearest Neighbors*, vecinos más cercanos), que responde según los ejemplos más parecidos que recuerda.
+
+<Prediccion n={5} campos={[
+  { id: 'a', label: 'Mejor al mezclar ventanas', opciones: ['LDA', 'KNN', 'Empate'] },
+  { id: 'b', label: 'Mejor al separar repeticiones', opciones: ['LDA', 'KNN', 'Empate'] },
+]}>
+
+| Modelo | Mezclando ventanas | Separando repeticiones |
+| --- | --- | --- |
+| LDA | 91.4 % | 88.3 % |
+| KNN | **95.9 %** | 88.2 % |
+
+Mezclando, KNN parece el mejor. Separando repeticiones, empatan. Su ventaja era falsa: recordaba a las ventanas gemelas. Si alguien presume 99 % con señales musculares, pregunta cómo separó los datos.
+
+</Prediccion>
+
+</Panel>
+
+<Panel titulo="Rómpelo y reto">
+
+- Cambia la ventana a 50 y luego a 500 muestras. ¿Qué gana el acierto y qué pierde el tiempo de respuesta?
+- Quita las características una por una. ¿Cuál importa más?
+- Mira la matriz de confusión: puño y pellizco se confunden. ¿Por qué?
+
+**Reto:** prueba con personas reales. El dataset [EMG Data for Gestures](https://archive.ics.uci.edu/dataset/481/emg+data+for+gestures) tiene 36 personas y ocho canales. Entrena con 35 y evalúa en la que falta.
+
+</Panel>
